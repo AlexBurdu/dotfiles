@@ -256,6 +256,10 @@ assign [class="(?i)calendar"] number 7
 assign [class="(?i)moonlight"] number 8
 assign [class="(?i)keepassxc"] number 9
 
+# Steam opens on workspace 2 (O), and so do the games it starts.
+assign [class="^steam$"] number 2
+assign [class="^steam_app_"] number 2
+
 # Steam: its pop-ups and a windowed game float at their own size, as on
 # a normal desktop; Big Picture and full-screen games ask for full screen.
 for_window [class="^steam$" title="^(?!Steam$|Steam Big Picture Mode$)"] \

@@ -43,7 +43,13 @@ key-mapping.preset = 'qwerty'
 # See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
 # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
-on-focus-changed = ['move-mouse window-lazy-center']
+# Focusing another window also ends disable mode, so AeroSpace is never
+# left off by accident after leaving the app it was turned off for.
+on-focus-changed = [
+  'move-mouse window-lazy-center',
+  '''exec-and-forget
+    [ "$(aerospace list-modes --current)" = disable ] && aerospace mode main''',
+]
 
 # Gaps between windows (inner-*) and between monitor edges (outer-*).
 # Possible values:
@@ -64,9 +70,9 @@ outer.right =      5
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 
 [mode.disable.binding]
-# This mode doesn't have any bindings. This is useful as a escape hatch to reuse binding in other apps.
-esc = 'mode main'
-space = 'mode main'
+# Every key but ctrl-backspace goes to the app, such as the Linux desktop
+# a Moonlight window streams, whose i3 uses these same chords.
+ctrl-backspace = 'mode main'
 
 # 'main' binding mode declaration
 # 'main' binding mode must be always presented

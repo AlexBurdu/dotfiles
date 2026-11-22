@@ -343,11 +343,11 @@ an overlay can put `overlay.vim` beside the linked files).
 
 ### Platform
 
-`platform` is how a Linux machine skips the macOS-only modules. On
+`platform` is how a machine skips the modules of another OS. On
 Linux, `aerospace` and `karabiner` are passed over without
-prompting; everything else is set up as usual. Where only a path
-differs, branch inside the manifest instead — `vscode/manifest.sh`
-computes its destination once.
+prompting, and macOS passes over `i3`; everything else is set up as
+usual. Where only a path differs, branch inside the manifest instead
+— `vscode/manifest.sh` computes its destination once.
 
 ### Overlays: config that cannot be published
 
@@ -646,6 +646,30 @@ Neovim: LSP popup auto-triggers while typing. Ghost text appears after
 |---|---|---|
 | `Return` | Return | Left Control |
 | `Left Command` | Delete/Backspace | Left Command |
+
+### [Window Manager](#window-manager-aerospace--i3) (AeroSpace / i3)
+
+The same chords on macOS (AeroSpace) and Linux (i3). Workspaces
+1-5 also answer to `p o i u y`.
+
+| Key | Action |
+|---|---|
+| `C-S-h/j/k/l` | Focus window left/down/up/right |
+| `M-h/j/k/l` | Move window |
+| `M-S-h/j/k/l` | Join with the neighbour (new split) |
+| `C-S-1..0` | Go to workspace 1-10 |
+| `M-S-1..0` | Move window to workspace, follow it |
+| `C-S-.` / `C-S-,` | Next / previous workspace |
+| `` C-S-` `` / `C-S-\` | Last workspace (back and forth) |
+| `C-S-BS` | Focus next monitor |
+| `M-S-BS` | Move window to next monitor, follow it |
+| `M-S-\` | Move workspace to next monitor |
+| `M-minus` / `M-=` | Shrink / grow 50 px (`M-S-` for 250) |
+| `M-S-f` / `M-S-t` | Fullscreen / float toggle |
+| `C-S-/`, `M-S-/` | Toggle horizontal / vertical split |
+| `C-S-'`, `M-S-'` | Toggle tiles / accordion (i3: tabbed) |
+| `C-Space` | Service mode (keys without modifiers) |
+| `C-BS` | Disable mode: all keys to the app; `C-BS` again returns |
 
 ---
 
@@ -1398,6 +1422,48 @@ Config: [karabiner/karabiner.json](./karabiner/karabiner.json)
 |---|---|---|
 | `Return` | Return | Left Control |
 | `Left Command` | Delete/Backspace | Left Command |
+
+---
+
+## Window Manager (AeroSpace / i3)
+
+Config: [aerospace/aerospace.toml](./aerospace/aerospace.toml)
+(macOS), [i3/config](./i3/config) (Linux). Both carry the same
+bindings, listed in the [cheat sheet](#window-manager-aerospace--i3);
+a change to one is made in the other.
+
+Service mode (`C-Space`) repeats the main chords without `C-S-`:
+`h/j/k/l` focus, `M-h/j/k/l` move, digits and `p o i u y` switch
+workspace, `S-` plus the same key moves the window there, `f`
+fullscreen, `t`/`g` float and centre, `Tab`/`\` back and forth,
+`Esc` or `Space` reloads the config and returns.
+
+Disable mode (`C-BS`) passes every other key to the app, such as a
+Moonlight window streaming the Linux desktop, whose i3 then gets the
+same chords; `C-BS` again turns the bindings back on. AeroSpace also
+turns them back on when focus moves to another window.
+
+Where i3 differs from AeroSpace:
+
+| AeroSpace | i3 |
+|---|---|
+| `join-with` | `split` + `move` sequence, same result |
+| `flatten-workspace-tree` (`s`) | `layout default` (nearest) |
+| `resize smart` | resizes width; vertical splits need `resize height` |
+| Mouse to window centre on focus | Mouse to the focused monitor only |
+| Accordion layout | Tabbed layout |
+
+On Linux i3 takes `C-S-p`, `C-S-i`, `C-Space` and `C-BS` from apps
+(command palette, devtools, completion, delete word), as AeroSpace
+does on macOS, where apps use `Cmd` instead. The Linux extras macOS
+gives for free: `M-Space` launcher (Ulauncher, as `Super-Space` is
+Spotlight through Moonlight), `Super-Return` terminal (Ghostty),
+`Super-S-q` close, `Super-S-e` log out.
+
+Install on Ubuntu: `sudo apt install i3 py3status dex`, plus Ulauncher
+and Ghostty from their own packages, run `./setup.sh`, then pick the
+i3 session on the login screen. Clicking a status block opens the
+matching settings or tool through py3status.
 
 ---
 

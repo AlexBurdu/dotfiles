@@ -1,0 +1,272 @@
+# i3 config: the Linux twin of aerospace/aerospace.toml.
+#
+# Every binding below matches a binding in aerospace.toml, key for key.
+# Change one file, change the other. Where i3 has no exact command the
+# nearest one is used, and the comment says so.
+#
+# Modifiers: Control = ctrl, Mod1 = alt. Super (Mod4) is unused on macOS,
+# so it carries only what AeroSpace leaves to macOS: launcher, close, exit.
+
+font pango:monospace 9
+
+# --- Look -------------------------------------------------------------------
+
+# AeroSpace: gaps 5 everywhere. i3 adds outer to inner at the screen edge.
+gaps inner 5
+gaps outer 0
+
+# AeroSpace draws no title bars; tabbed/stacked containers still show tabs.
+default_border pixel 3
+default_floating_border pixel 3
+# Apps that draw their own title bar (Firefox, Steam) ask i3 for no
+# border, which would also hide the focus colour below; force it back.
+for_window [class=".*"] border pixel 3
+hide_edge_borders none
+
+# Only the focused window gets a bright border, so it stands out at a
+# glance; the rest fade into the background. Columns: border, background,
+# text, indicator (where the next split opens), child_border.
+# The focus colour is the GTK theme's accent (Settings > Appearance),
+# published by theme_accent.sh; the fallback holds until it runs.
+set_from_resource $accent i3wm.accent #4aa3ff
+exec --no-startup-id ~/.config/i3/theme_accent.sh
+client.focused          $accent $accent #ffffff #ffb000 $accent
+client.focused_inactive #3a3a3a #2a2a2a #aaaaaa #3a3a3a #3a3a3a
+client.unfocused        #222222 #1a1a1a #777777 #222222 #222222
+client.urgent           #ff5555 #900000 #ffffff #ff5555 #ff5555
+
+# AeroSpace: default-root-container-layout = 'tiles', orientation 'auto'.
+workspace_layout default
+default_orientation auto
+
+# AeroSpace: on-focused-monitor-changed = move-mouse monitor-lazy-center.
+# i3 warps the pointer to the focused output; per-window centering
+# (on-focus-changed = move-mouse window-lazy-center) has no i3 equivalent.
+mouse_warping output
+focus_follows_mouse no
+
+# Drag floating windows with Alt + mouse.
+floating_modifier Mod1
+tiling_drag modifier titlebar
+
+# --- Startup ----------------------------------------------------------------
+
+# XDG autostart entries (touchegg client, network, keyring, ...). Under a
+# GNOME session (GNOME Flashback with i3 as its window manager)
+# gnome-session already starts them and sets SESSION_MANAGER, so dex runs
+# only when i3 is the whole session.
+exec --no-startup-id sh -c \
+  '[ -n "$SESSION_MANAGER" ] || dex --autostart --environment i3'
+
+# Scripts that raise a window (xdotool windowactivate, wmctrl -a) expect it
+# focused even on another workspace, as GNOME does; i3's default only
+# marks it urgent there.
+focus_on_window_activation focus
+
+# Moving focus past the last window stops there instead of wrapping round
+# to the first one, as AeroSpace does.
+focus_wrapping no
+
+# --- Linux-only: what macOS itself provides next to AeroSpace ---------------
+
+# Launcher: Alt+Space, as Super+Space is macOS's Spotlight through
+# Moonlight and Control+Space is mode service below.
+bindsym Mod1+space exec --no-startup-id ulauncher-toggle
+bindsym Mod4+Return exec ghostty
+bindsym Mod4+Shift+q kill
+# Under gnome-session, log out through it; i3 alone just exits.
+bindsym Mod4+Shift+e exec --no-startup-id sh -c 'if [ -n "$SESSION_MANAGER" ]; \
+  then gnome-session-quit --logout; else i3-msg exit; fi'
+
+# --- mode main --------------------------------------------------------------
+
+# Focus.
+bindsym Control+Shift+h focus left
+bindsym Control+Shift+j focus down
+bindsym Control+Shift+k focus up
+bindsym Control+Shift+l focus right
+
+# Move.
+bindsym Mod1+h move left
+bindsym Mod1+j move down
+bindsym Mod1+k move up
+bindsym Mod1+l move right
+
+# join-with: wrap the window and its neighbour in a new container of the
+# opposite orientation. i3 has no single command; this sequence does it.
+bindsym Mod1+Shift+h focus left; split v; focus right; move left
+bindsym Mod1+Shift+j focus down; split h; focus up; move down
+bindsym Mod1+Shift+k focus up; split h; focus down; move up
+bindsym Mod1+Shift+l focus right; split v; focus left; move right
+
+# resize smart: i3 resizes width here; use the height pair in mode service
+# by repeating with the window in a vertical split.
+bindsym Mod1+minus resize shrink width 50 px or 3 ppt
+bindsym Mod1+equal resize grow width 50 px or 3 ppt
+bindsym Mod1+Shift+minus resize shrink width 250 px or 15 ppt
+bindsym Mod1+Shift+equal resize grow width 250 px or 15 ppt
+
+bindsym Mod1+Shift+f fullscreen toggle
+bindsym Mod1+Shift+t floating toggle
+
+# layout horizontal vertical / layout tiles accordion (accordion = tabbed).
+bindsym Control+Shift+slash layout toggle split
+bindsym Mod1+Shift+slash layout toggle split
+bindsym Control+Shift+apostrophe layout toggle tabbed split
+bindsym Mod1+Shift+apostrophe layout toggle tabbed split
+
+# Workspaces.
+bindsym Control+Shift+period workspace next
+bindsym Control+Shift+comma workspace prev
+bindsym Control+Shift+grave workspace back_and_forth
+bindsym Control+Shift+backslash workspace back_and_forth
+
+# Monitors.
+bindsym Mod1+Shift+backslash move workspace to output next
+bindsym Mod1+Shift+BackSpace move container to output next; focus output next
+bindsym Control+Shift+BackSpace focus output next
+
+bindsym Control+Shift+1 workspace number 1
+bindsym Control+Shift+p workspace number 1
+bindsym Control+Shift+2 workspace number 2
+bindsym Control+Shift+o workspace number 2
+bindsym Control+Shift+3 workspace number 3
+bindsym Control+Shift+i workspace number 3
+bindsym Control+Shift+4 workspace number 4
+bindsym Control+Shift+u workspace number 4
+bindsym Control+Shift+5 workspace number 5
+bindsym Control+Shift+y workspace number 5
+bindsym Control+Shift+6 workspace number 6
+bindsym Control+Shift+7 workspace number 7
+bindsym Control+Shift+8 workspace number 8
+bindsym Control+Shift+9 workspace number 9
+bindsym Control+Shift+0 workspace number 10
+
+bindsym Mod1+Shift+1 move container to workspace number 1; workspace number 1
+bindsym Mod1+Shift+p move container to workspace number 1; workspace number 1
+bindsym Mod1+Shift+2 move container to workspace number 2; workspace number 2
+bindsym Mod1+Shift+o move container to workspace number 2; workspace number 2
+bindsym Mod1+Shift+3 move container to workspace number 3; workspace number 3
+bindsym Mod1+Shift+i move container to workspace number 3; workspace number 3
+bindsym Mod1+Shift+4 move container to workspace number 4; workspace number 4
+bindsym Mod1+Shift+u move container to workspace number 4; workspace number 4
+bindsym Mod1+Shift+5 move container to workspace number 5; workspace number 5
+bindsym Mod1+Shift+y move container to workspace number 5; workspace number 5
+bindsym Mod1+Shift+6 move container to workspace number 6; workspace number 6
+bindsym Mod1+Shift+7 move container to workspace number 7; workspace number 7
+bindsym Mod1+Shift+8 move container to workspace number 8; workspace number 8
+bindsym Mod1+Shift+9 move container to workspace number 9; workspace number 9
+bindsym Mod1+Shift+0 move container to workspace number 10; workspace number 10
+
+bindsym Control+space mode "service"
+bindsym Control+BackSpace mode "disable"
+
+# --- mode disable: every key goes to the app until C-BS again --------------
+
+mode "disable" {
+  bindsym Control+BackSpace mode "default"
+}
+
+# --- mode service -----------------------------------------------------------
+
+mode "service" {
+  bindsym Escape reload; mode "default"
+  bindsym space reload; mode "default"
+  bindsym Control+BackSpace mode "disable"
+
+  # flatten-workspace-tree has no i3 command; resetting the layout to a
+  # plain split is the nearest.
+  bindsym s layout default
+
+  bindsym slash layout toggle split
+  bindsym apostrophe layout toggle tabbed split
+  bindsym Tab workspace back_and_forth
+  bindsym backslash workspace back_and_forth
+  bindsym Mod1+backslash move workspace to output next
+
+  bindsym h focus left
+  bindsym j focus down
+  bindsym k focus up
+  bindsym l focus right
+
+  bindsym Mod1+h move left
+  bindsym Mod1+j move down
+  bindsym Mod1+k move up
+  bindsym Mod1+l move right
+
+  bindsym Mod1+Shift+h focus left; split v; focus right; move left
+  bindsym Mod1+Shift+j focus down; split h; focus up; move down
+  bindsym Mod1+Shift+k focus up; split h; focus down; move up
+  bindsym Mod1+Shift+l focus right; split v; focus left; move right
+
+  bindsym minus resize shrink width 50 px or 3 ppt
+  bindsym equal resize grow width 50 px or 3 ppt
+  bindsym Shift+minus resize shrink width 250 px or 15 ppt
+  bindsym Shift+equal resize grow width 250 px or 15 ppt
+
+  bindsym f fullscreen toggle
+  bindsym t floating toggle; move position center
+  bindsym g floating toggle; move position center
+
+  bindsym period workspace next
+  bindsym comma workspace prev
+
+  bindsym 1 workspace number 1
+  bindsym p workspace number 1
+  bindsym 2 workspace number 2
+  bindsym o workspace number 2
+  bindsym 3 workspace number 3
+  bindsym i workspace number 3
+  bindsym 4 workspace number 4
+  bindsym u workspace number 4
+  bindsym 5 workspace number 5
+  bindsym y workspace number 5
+  bindsym 6 workspace number 6
+  bindsym 7 workspace number 7
+  bindsym 8 workspace number 8
+  bindsym 9 workspace number 9
+  bindsym 0 workspace number 10
+
+  bindsym Shift+1 move container to workspace number 1; workspace number 1
+  bindsym Shift+p move container to workspace number 1; workspace number 1
+  bindsym Shift+2 move container to workspace number 2; workspace number 2
+  bindsym Shift+o move container to workspace number 2; workspace number 2
+  bindsym Shift+3 move container to workspace number 3; workspace number 3
+  bindsym Shift+i move container to workspace number 3; workspace number 3
+  bindsym Shift+4 move container to workspace number 4; workspace number 4
+  bindsym Shift+u move container to workspace number 4; workspace number 4
+  bindsym Shift+5 move container to workspace number 5; workspace number 5
+  bindsym Shift+y move container to workspace number 5; workspace number 5
+  bindsym Shift+6 move container to workspace number 6; workspace number 6
+  bindsym Shift+7 move container to workspace number 7; workspace number 7
+  bindsym Shift+8 move container to workspace number 8; workspace number 8
+  bindsym Shift+9 move container to workspace number 9; workspace number 9
+  bindsym Shift+0 move container to workspace number 10; workspace number 10
+}
+
+# --- Window rules (AeroSpace on-window-detected) ----------------------------
+# Linux matches the X11 class, case-insensitively, by substring.
+
+assign [class="(?i)scrcpy|firefox"] number 1
+assign [class="(?i)jetbrains|android studio|intellij"] number 3
+assign [class="(?i)code|cider|ghostty"] number 3
+assign [class="(?i)gmail|slack"] number 4
+assign [class="(?i)music"] number 5
+assign [class="(?i)calendar"] number 7
+assign [class="(?i)moonlight"] number 8
+assign [class="(?i)keepassxc"] number 9
+
+# Steam: its pop-ups and a windowed game float at their own size, as on
+# a normal desktop; Big Picture and full-screen games ask for full screen.
+for_window [class="^steam$" title="^(?!Steam$|Steam Big Picture Mode$)"] \
+  floating enable
+for_window [class="^steam_app_"] floating enable
+
+# --- Bar --------------------------------------------------------------------
+
+# GNOME Flashback's panel takes the top edge; i3bar shows the workspaces
+# and the current mode at the bottom.
+bar {
+  status_command py3status
+  position bottom
+}

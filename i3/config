@@ -30,6 +30,15 @@ hide_edge_borders none
 # published by theme_accent.sh; the fallback holds until it runs.
 set_from_resource $accent i3wm.accent #4aa3ff
 exec --no-startup-id ~/.config/i3/theme_accent.sh
+
+# A compositor draws every window, a full-screen game too, into the
+# screen image. Without one, a full-screen OpenGL or Vulkan window flips
+# its own buffers to the display, and a screen grab of the X display,
+# such as a game-streaming host's, sees only black. GNOME's compositor
+# did this before i3; picom keeps it, and never hands the screen to a
+# full-screen window (its unredir-if-possible stays off).
+exec --no-startup-id sh -c \
+  'command -v picom >/dev/null && exec picom --backend glx --vsync'
 client.focused          $accent $accent #ffffff #ffb000 $accent
 client.focused_inactive #3a3a3a #2a2a2a #aaaaaa #3a3a3a #3a3a3a
 client.unfocused        #222222 #1a1a1a #777777 #222222 #222222
@@ -260,11 +269,14 @@ assign [class="(?i)keepassxc"] number 9
 assign [class="^steam$"] number 2
 assign [class="^steam_app_"] number 2
 
-# Steam: its pop-ups and a windowed game float at their own size, as on
-# a normal desktop; Big Picture and full-screen games ask for full screen.
+# Steam: its pop-ups float at their own size, as on a normal desktop.
+# Big Picture and every game window open in full screen: a stream on the
+# TV shows them whole, without the panel and the bar around them.
 for_window [class="^steam$" title="^(?!Steam$|Steam Big Picture Mode$)"] \
   floating enable
-for_window [class="^steam_app_"] floating enable
+for_window [class="^steam$" title="^Steam Big Picture Mode$"] \
+  fullscreen enable
+for_window [class="^steam_app_"] fullscreen enable
 
 # --- Bar --------------------------------------------------------------------
 

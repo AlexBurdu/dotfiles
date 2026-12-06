@@ -278,6 +278,20 @@ for_window [class="^steam$" title="^Steam Big Picture Mode$"] \
   fullscreen enable
 for_window [class="^steam_app_"] fullscreen enable
 
+# Leaving Big Picture hides nothing: Steam maps its main window again but
+# leaves Big Picture mapped, empty and full screen, covering the main
+# window and both bars and taking every key. The main window maps only
+# as Big Picture is left, so close Big Picture then. i3 runs this command
+# after criteria naming the main window; nop ends that, and the next
+# command picks its own window.
+for_window [class="^steam$" title="^Steam$"] \
+  nop; [class="^steam$" title="^Steam Big Picture Mode$"] kill
+
+# A pop-up opened during full screen shows only when it belongs to the
+# full-screen window, and Steam's dialogs never say they do: each one
+# would wait unseen behind Big Picture. Leave full screen instead.
+popup_during_fullscreen leave_fullscreen
+
 # --- Bar --------------------------------------------------------------------
 
 # GNOME Flashback's panel takes the top edge; i3bar shows the workspaces
